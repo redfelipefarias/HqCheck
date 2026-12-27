@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFE53935), background = Color(0xFF101010))) {
-                App()
+                Raiz()
             }
         }
     }
@@ -60,14 +60,7 @@ fun Agora(hqs: List<Hq>, vm: HqViewModel) {
         Text("$lidas de ${hqs.size} lidas")
         LinearProgressIndicator(progress = { if (hqs.isEmpty()) 0f else lidas.toFloat() / hqs.size }, modifier = Modifier.fillMaxWidth())
         Text(vm.aviso)
-    }
-}
-
-@Composable
-fun Guia(hqs: List<Hq>, vm: HqViewModel) {
-    val posicao = rememberLazyListState(hqs.indexOfFirst { it.status != 2 }.coerceAtLeast(0))
-    LazyColumn(state = posicao, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(hqs, key = { it.titulo }) { h -> Item(h) { vm.marcar(it, (it.status + 1) % 3) } }
+        TextButton(onClick = { vm.sair() }) { Text("Sair da conta") }
     }
 }
 
