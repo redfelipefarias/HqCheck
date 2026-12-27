@@ -17,8 +17,7 @@ data class Hq(
 @Dao
 interface HqDao {
     @Query("SELECT * FROM Hq ORDER BY ano, titulo") fun todas(): Flow<List<Hq>>
-    @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun inserir(hqs: List<Hq>)
-    @Update suspend fun atualizar(hq: Hq)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun salvar(hq: Hq)
 }
 
 @Database(entities = [Hq::class], version = 1, exportSchema = false)

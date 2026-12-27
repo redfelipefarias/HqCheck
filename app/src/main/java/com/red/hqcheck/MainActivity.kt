@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,57 +35,39 @@ fun App(vm: HqViewModel = viewModel()) {
     var aba by rememberSaveable { mutableIntStateOf(0) }
     Scaffold(bottomBar = {
         NavigationBar {
-            listOf("Início", "Biblioteca", "Eventos").forEachIndexed { i, nome ->
+            listOf("Ler agora", "Guia").forEachIndexed { i, nome ->
                 NavigationBarItem(selected = aba == i, onClick = { aba = i },
-                    icon = { Text(listOf("🏠", "📚", "⚡")[i]) }, label = { Text(nome) })
+                    icon = { Text(listOf("📖", "📚")[i]) }, label = { Text(nome) })
             }
         }
     }) { p ->
         Box(Modifier.padding(p).padding(16.dp).fillMaxSize()) {
-            when (aba) {
-                0 -> Inicio(hqs, vm::avancar)
-                1 -> Lista(hqs, vm::avancar)
-                else -> Lista(hqs.filter { it.categoria == "Evento" }, vm::avancar)
-            }
+            if (aba == 0) Agora(hqs, vm) else Guia(hqs, vm)
         }
     }
 }
 
 @Composable
-fun Inicio(hqs: List<Hq>, tocar: (Hq) -> Unit) {
+fun Agora(hqs: List<Hq>, vm: HqViewModel) {
     val lidas = hqs.count { it.status == 2 }
-    val fracao = if (hqs.isEmpty()) 0f else lidas.toFloat() / hqs.size
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Minha biblioteca", style = MaterialTheme.typography.headlineMedium)
-        Text("Total: ${hqs.size}\nLidas: $lidas\nNão lidas: ${hqs.size - lidas}")
-        Text("Progresso: %.1f%%".format(fracao * 100))
-        LinearProgressIndicator(progress = { fracao }, modifier = Modifier.fillMaxWidth())
-        Text("Continuar lendo", style = MaterialTheme.typography.titleLarge)
-        val lendo = hqs.filter { it.status == 1 }.sortedByDescending { it.atualizado }.take(5)
-        if (lendo.isEmpty()) Text("Toque em uma HQ na Biblioteca para começar.")
-        lendo.forEach { Item(it, tocar) }
+    val proxima = hqs.firstOrNull { it.status != 2 }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text("Próxima leitura", style = MaterialTheme.typography.headlineMedium)
+        if (proxima != null) {
+            Item(proxima) { vm.marcar(it, 1) }
+            Button(onClick = { vm.marcar(proxima, 2) }, modifier = Modifier.fillMaxWidth()) { Text("Marcar como lida") }
+        }
+        Text("$lidas de ${hqs.size} lidas")
+        LinearProgressIndicator(progress = { if (hqs.isEmpty()) 0f else lidas.toFloat() / hqs.size }, modifier = Modifier.fillMaxWidth())
+        Text(vm.aviso)
     }
 }
 
 @Composable
-fun Lista(hqs: List<Hq>, tocar: (Hq) -> Unit) {
-    var busca by rememberSaveable { mutableStateOf("") }
-    var filtro by rememberSaveable { mutableIntStateOf(-1) }
-    Column {
-        OutlinedTextField(busca, { busca = it }, Modifier.fillMaxWidth(),
-            label = { Text("Buscar nome, ano ou categoria") }, singleLine = true)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            (-1..2).forEach { f ->
-                FilterChip(filtro == f, { filtro = f }, { Text(if (f < 0) "Todas" else status[f]) })
-            }
-        }
-        val visiveis = hqs.filter {
-            (filtro < 0 || it.status == filtro) &&
-                "${it.titulo} ${it.ano} ${it.categoria}".contains(busca.trim(), ignoreCase = true)
-        }
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(visiveis, key = { it.titulo }) { Item(it, tocar) }
-        }
+fun Guia(hqs: List<Hq>, vm: HqViewModel) {
+    val posicao = rememberLazyListState(hqs.indexOfFirst { it.status != 2 }.coerceAtLeast(0))
+    LazyColumn(state = posicao, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(hqs, key = { it.titulo }) { h -> Item(h) { vm.marcar(it, (it.status + 1) % 3) } }
     }
 }
 
