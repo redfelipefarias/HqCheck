@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "254227383196",
+    "project_id": "hqcheck-4fcf6",
+    "storage_bucket": "hqcheck-4fcf6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:254227383196:android:8bc11b51973abf6ea47e59",
+        "android_client_info": {
+          "package_name": "com.red.hqcheck"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAC8Pp7AwXzkJhD56zXAfkoN_Mhax1PIkM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
