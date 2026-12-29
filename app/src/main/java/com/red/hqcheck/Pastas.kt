@@ -18,6 +18,10 @@ private fun r(s: String) = Regex(s, RegexOption.IGNORE_CASE)
 private val regras = listOf(
     "Universos alternativos" to r("ultimate|2099|zombies|1602|what if|old man logan|mc2|noir|age of apocalypse"),
     "Grandes eventos" to r("secret wars|secret invasion|civil war|infinity|house of m\\b|annihilation|onslaught|world war hulk|siege|fear itself|avengers vs|age of ultron|secret empire|war of the realms|empyre|king in black|judgment day|blood hunt|under doom"),
+    "Licenciadas" to r("star wars|conan|transformers|g\\.i\\. joe|alien|predator|star trek|indiana jones|darth vader"),
+    "Outros: moda, romance e humor" to r("millie|patsy|hedy|chili|my girl pearl|my love|nurse|romance|love|homer|li'l kids|not brand echh"),
+    "Outros: faroeste" to r("rawhide|two-gun|kid colt|ringo kid|western|outlaw|gunsmoke"),
+    "Outros: terror e ficção" to r("chamber of dark|tower of shadows|worlds unknown|unknown worlds|amazing adventures|strange tales|tales to astonish|horror|dracula|monster"),
     "Quarteto Fantástico" to r("fantastic four"),
     "Vingadores" to r("avengers"),
     "X-Men" to r("x-men|x-force|x-factor|wolverine|new mutants"),
@@ -30,7 +34,9 @@ private val regras = listOf(
 )
 private const val OUTRAS = "Outras séries"
 
-private fun pasta(hq: Hq) = regras.firstOrNull { it.second.containsMatchIn(hq.categoria) }?.first ?: OUTRAS
+private const val ANTIGAS = "Timely e Atlas (1939–1960)"
+
+private fun pasta(hq: Hq) = if (hq.ano < 1961) ANTIGAS else regras.firstOrNull { it.second.containsMatchIn(hq.categoria) }?.first ?: OUTRAS
 
 @Composable
 fun Guia(hqs: List<Hq>, vm: HqViewModel) {
@@ -39,7 +45,7 @@ fun Guia(hqs: List<Hq>, vm: HqViewModel) {
     val atual = aberta
     if (atual == null) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items((regras.map { it.first } + OUTRAS).filter { it in grupos }) { nome ->
+            items((regras.map { it.first } + OUTRAS + ANTIGAS).filter { it in grupos }) { nome ->
                 val lista = grupos.getValue(nome)
                 Card(Modifier.fillMaxWidth().clickable { aberta = nome }) {
                     Column(Modifier.padding(16.dp)) {

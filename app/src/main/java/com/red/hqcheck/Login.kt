@@ -29,7 +29,7 @@ fun Login(auth: FirebaseAuth) {
     val pronto = email.isNotBlank() && senha.length >= 6
     fun falha(e: Exception) { aviso = "Não deu certo: ${e.localizedMessage}" }
     Column(Modifier.safeDrawingPadding().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("HQ Check", style = MaterialTheme.typography.headlineLarge)
+        Text("CHECK MARVEL", style = MaterialTheme.typography.headlineLarge)
         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text("E-mail") }, singleLine = true)
         OutlinedTextField(senha, { senha = it }, Modifier.fillMaxWidth(), label = { Text("Senha (mínimo 6)") },
             singleLine = true, visualTransformation = PasswordVisualTransformation())

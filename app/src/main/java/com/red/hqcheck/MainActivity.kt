@@ -50,7 +50,7 @@ fun App(vm: HqViewModel = viewModel()) {
 @Composable
 fun Agora(hqs: List<Hq>, vm: HqViewModel) {
     val lidas = hqs.count { it.status == 2 }
-    val proxima = hqs.firstOrNull { it.status != 2 }
+    val proxima = hqs.firstOrNull { it.ano >= 1961 && it.status != 2 }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Próxima leitura", style = MaterialTheme.typography.headlineMedium)
         if (proxima != null) {

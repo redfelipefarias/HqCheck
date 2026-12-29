@@ -37,7 +37,7 @@ for s in series:
         continue
     for i in todos(f"/series/{s['id']}/issues"):
         data = (i.get("onSaleDate") or "")[:10]
-        if "1961" <= data <= hoje:
+        if "1939" <= data <= hoje:
             hqs[i["title"]] = (data, int(i.get("issueNumber") or 0) if str(i.get("issueNumber")).isdigit() else 0, s["name"])
     assert falhas < 50, "muitas falhas, guia antigo mantido"
 
